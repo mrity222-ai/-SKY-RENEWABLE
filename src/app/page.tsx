@@ -18,11 +18,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { Counter } from "@/components/animations/Counter";
+import { FloatingElement } from "@/components/animations/FloatingElement";
+import { motion } from "framer-motion";
 import { Calculator } from "@/components/sections/Calculator";
 import { CTASection } from "@/components/sections/CTASection";
 import { SubsidyShowcase } from "@/components/sections/SubsidyShowcase";
 import { PartnerLogos } from "@/components/sections/PartnerLogos";
 import { WorkingArea } from "@/components/sections/WorkingArea";
+import { InstallationMarquee } from "@/components/sections/InstallationMarquee";
 import { 
   Carousel, 
   CarouselContent, 
@@ -83,9 +86,11 @@ export default function Home() {
         <div className="container relative z-20 h-full mx-auto px-4 flex flex-col justify-center items-center text-center">
           <ScrollReveal direction="up" className="max-w-4xl mx-auto space-y-5 md:space-y-7">
             {/* Premium Badge */}
-            <span className="inline-flex items-center rounded-full border border-[#048037]/20 bg-[#048037] px-4 py-1.5 text-[10px] md:text-[11px] font-bold uppercase tracking-[0.22em] text-white backdrop-blur-md">
-              SKY RENEWABLE
-            </span>
+            <FloatingElement distance={6} duration={3.2}>
+              <span className="inline-flex items-center rounded-full border border-[#048037]/20 bg-[#048037] px-4 py-1.5 text-[10px] md:text-[11px] font-bold uppercase tracking-[0.22em] text-white backdrop-blur-md">
+                SKY RENEWABLE
+              </span>
+            </FloatingElement>
 
             <h1 className="font-bold text-white leading-[1.05] tracking-tight font-headline drop-shadow-2xl text-[32px] md:text-[46px] lg:text-[58px]">
               The Future of <br />
@@ -97,14 +102,18 @@ export default function Home() {
             </p>
 
             <div className="flex flex-col sm:flex-row justify-center gap-4 pt-4 w-full max-w-md mx-auto sm:max-w-none">
-              <Button asChild variant="default" size="lg" className="rounded-full w-full sm:w-auto text-white shadow-2xl shadow-primary/20 h-12 md:h-14 px-8 md:px-10 text-[14px] md:text-[15px]">
-                <Link href="/get-quote" className="flex items-center justify-center gap-2">
-                  Get Your Quote <ArrowRight className="size-4" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="rounded-full w-full sm:w-auto border-white/30 text-white bg-white/5 backdrop-blur-md hover:bg-white/10 h-12 md:h-14 px-8 md:px-10 text-[14px] md:text-[15px]">
-                <a href="/P.pdf" target="_blank">Download Brochure</a>
-              </Button>
+              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
+                <Button asChild variant="default" size="lg" className="rounded-full w-full sm:w-auto text-white shadow-2xl shadow-primary/20 h-12 md:h-14 px-8 md:px-10 text-[14px] md:text-[15px]">
+                  <Link href="/get-quote" className="flex items-center justify-center gap-2">
+                    Get Your Quote <ArrowRight className="size-4" />
+                  </Link>
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
+                <Button asChild variant="outline" size="lg" className="rounded-full w-full sm:w-auto border-white/30 text-white bg-white/5 backdrop-blur-md hover:bg-white/10 h-12 md:h-14 px-8 md:px-10 text-[14px] md:text-[15px]">
+                  <a href="/P.pdf" target="_blank">Download Brochure</a>
+                </Button>
+              </motion.div>
             </div>
           </ScrollReveal>
         </div>
@@ -257,6 +266,8 @@ export default function Home() {
         </div>
       </section>
 
+      <InstallationMarquee />
+
       {/* TESTIMONIALS */}
       <section className="py-24 bg-[#F8FAFC] border-t border-border">
         <div className="container mx-auto px-4">
@@ -329,11 +340,17 @@ function SolutionCard({ icon, title, desc, href }: { icon: any, title: string, d
 
 function ValueItem({ title, desc }: { title: string, desc: string }) {
   return (
-    <div className="space-y-3">
-      <div className="size-1.5 bg-primary rounded-full shadow-[0_0_8px_rgba(37,99,235,0.6)]" />
-      <h3 className="text-lg font-bold text-[#14213D] font-headline">{title}</h3>
-      <p className="text-[14px] text-[#475569] leading-relaxed">{desc}</p>
-    </div>
+    <ScrollReveal direction="up">
+      <motion.div
+        whileHover={{ y: -4 }}
+        transition={{ type: "spring", stiffness: 300, damping: 24 }}
+        className="space-y-3"
+      >
+        <div className="size-1.5 bg-primary rounded-full shadow-[0_0_8px_rgba(37,99,235,0.6)]" />
+        <h3 className="text-lg font-bold text-[#14213D] font-headline">{title}</h3>
+        <p className="text-[14px] text-[#475569] leading-relaxed">{desc}</p>
+      </motion.div>
+    </ScrollReveal>
   );
 }
 

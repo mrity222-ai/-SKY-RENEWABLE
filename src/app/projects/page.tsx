@@ -14,6 +14,7 @@ import { Card } from "@/components/ui/card";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
 import { Counter } from "@/components/animations/Counter";
 import { CTASection } from "@/components/sections/CTASection";
+import { InstallationMarquee } from "@/components/sections/InstallationMarquee";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -154,6 +155,8 @@ export default function ProjectsPage() {
           </LayoutGroup>
         </div>
       </section>
+
+      <InstallationMarquee />
 
       <section className="py-24 md:py-32">
         <div className="container mx-auto px-4">

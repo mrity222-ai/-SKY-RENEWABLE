@@ -206,14 +206,15 @@ export default function ContactPage() {
         <div className="container mx-auto px-4">
           <div className="grid lg:grid-cols-2 gap-12 md:gap-20 items-center">
             <ScrollReveal direction="right">
-              <div className="h-[300px] md:h-[500px] w-full rounded-[24px] md:rounded-[40px] overflow-hidden grayscale hover:grayscale-0 transition-all duration-1000 shadow-xl">
+              <div className="h-[300px] md:h-[500px] w-full rounded-[24px] md:rounded-[40px] overflow-hidden shadow-xl">
                 <iframe 
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3725.753366917637!2d81.2587888!3d20.9624!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjDCsDU3JzQ0LjYiTiA4McKwMTUnMzEuNiJF!5e0!3m2!1sen!2sin!4v1714000000000!5m2!1sen!2sin" 
+                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3725.3050967928007!2d81.28923053541264!3d20.9804038!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a2931be619b897b%3A0x6d8017a708fbd007!2sSKY%20RENEWABLE!5e0!3m2!1sen!2sin!4v1795692124928!5m2!1sen!2sin" 
                   width="100%" 
                   height="100%" 
                   style={{ border: 0 }} 
                   allowFullScreen 
                   loading="lazy" 
+                  referrerPolicy="strict-origin-when-cross-origin"
                 ></iframe>
               </div>
             </ScrollReveal>

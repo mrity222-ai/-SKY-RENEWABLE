@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { ScrollProgress } from '@/components/animations/ScrollProgress';
 import { CustomCursor } from '@/components/ui/custom-cursor';
 import { LoadingScreen } from '@/components/ui/loading-screen';
+import { SmoothScroll } from '@/components/animations/SmoothScroll';
 
 const SITE_URL = 'https://skyrenewable.in';
 
@@ -127,15 +128,17 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased flex flex-col min-h-screen">
-        <LoadingScreen />
-        <CustomCursor />
-        <ScrollProgress />
-        <Navbar />
-        <main className="flex-grow">
-          {children}
-        </main>
-        <Footer />
-        <Toaster />
+        <SmoothScroll>
+          <LoadingScreen />
+          <CustomCursor />
+          <ScrollProgress />
+          <Navbar />
+          <main className="flex-grow">
+            {children}
+          </main>
+          <Footer />
+          <Toaster />
+        </SmoothScroll>
       </body>
     </html>
   );
