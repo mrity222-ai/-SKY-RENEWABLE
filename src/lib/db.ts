@@ -310,8 +310,33 @@ async function initSchemaAndSeed(): Promise<void> {
     CREATE TABLE IF NOT EXISTS admin_users (
       id VARCHAR(64) PRIMARY KEY,
       username VARCHAR(120) NOT NULL UNIQUE,
+      email VARCHAR(190) NOT NULL DEFAULT '',
       password_hash VARCHAR(255) NOT NULL,
       role VARCHAR(32) NOT NULL DEFAULT 'admin',
+      created_at VARCHAR(64) NOT NULL
+    )
+  `);
+
+  // Ensure email column exists if table was created earlier without it
+  const [cols] = await pool.query<RowDataPacket[]>(
+    "SHOW COLUMNS FROM admin_users LIKE 'email'"
+  );
+  if (cols.length === 0) {
+    await pool.query(
+      "ALTER TABLE admin_users ADD COLUMN email VARCHAR(190) NOT NULL DEFAULT '' AFTER username"
+    );
+  }
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS admin_otps (
+      id VARCHAR(64) PRIMARY KEY,
+      username VARCHAR(120) NOT NULL,
+      email VARCHAR(190) NOT NULL,
+      purpose VARCHAR(32) NOT NULL,
+      otp_hash VARCHAR(128) NOT NULL,
+      expires_at BIGINT NOT NULL,
+      attempts INT NOT NULL DEFAULT 0,
+      used TINYINT(1) NOT NULL DEFAULT 0,
       created_at VARCHAR(64) NOT NULL
     )
   `);
@@ -322,11 +347,19 @@ async function initSchemaAndSeed(): Promise<void> {
   if (Number(adminCount.cnt) === 0) {
     const initialUser = process.env.ADMIN_USERNAME || 'admin';
     const initialPass = process.env.ADMIN_PASSWORD || 'sky@2026';
+    const initialEmail = process.env.SMTP_USER || 'info@skyrenewable.in';
     const salt = crypto.randomBytes(16).toString('hex');
     const derived = crypto.scryptSync(initialPass, salt, 64).toString('hex');
     await pool.query(
-      'INSERT IGNORE INTO admin_users (id, username, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)',
-      [`adm-${Date.now()}`, initialUser, `${salt}:${derived}`, 'admin', new Date().toISOString()]
+      'INSERT IGNORE INTO admin_users (id, username, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      [`adm-${Date.now()}`, initialUser, initialEmail, `${salt}:${derived}`, 'admin', new Date().toISOString()]
+    );
+  } else {
+    // Backfill email on existing admin if empty
+    const defaultEmail = process.env.SMTP_USER || 'info@skyrenewable.in';
+    await pool.query(
+      "UPDATE admin_users SET email = ? WHERE email = ''",
+      [defaultEmail]
     );
   }
 

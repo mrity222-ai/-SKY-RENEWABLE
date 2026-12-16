@@ -108,13 +108,18 @@ export default function AdminDashboardPage() {
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  // Change Password Modal
+  // Account Settings (Username, Email & Password) Modal with OTP
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [passForm, setPassForm] = useState({
+    newUsername: '',
+    newEmail: '',
     currentPassword: '',
     newPassword: '',
     confirmPassword: '',
+    otp: '',
   });
+  const [profileOtpSentTo, setProfileOtpSentTo] = useState('');
+  const [sendingProfileOtp, setSendingProfileOtp] = useState(false);
   const [changingPass, setChangingPass] = useState(false);
 
   // Data
@@ -213,6 +218,11 @@ export default function AdminDashboardPage() {
         if (!d.authenticated) {
           router.replace('/admin/login');
         } else {
+          setPassForm((prev) => ({
+            ...prev,
+            newUsername: d.username || '',
+            newEmail: d.email || '',
+          }));
           setCheckingAuth(false);
           loadAllData();
         }
@@ -286,37 +296,96 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (passForm.newPassword !== passForm.confirmPassword) {
+  const handleRequestProfileOtp = async () => {
+    if (!passForm.currentPassword) {
       toast({
         variant: 'destructive',
-        title: 'Passwords do not match',
+        title: 'Current Password Required',
+        description: 'Please enter your current password first.',
+      });
+      return;
+    }
+    if (passForm.newPassword && passForm.newPassword !== passForm.confirmPassword) {
+      toast({
+        variant: 'destructive',
+        title: 'New passwords do not match',
+      });
+      return;
+    }
+    setSendingProfileOtp(true);
+    try {
+      const res = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ purpose: 'profile_update' }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to send OTP');
+      }
+      setProfileOtpSentTo(data.maskedEmail || 'your email');
+      toast({
+        title: 'OTP Sent!',
+        description: `Enter the 6-digit OTP sent to ${data.maskedEmail} to apply changes.`,
+      });
+    } catch (err) {
+      toast({
+        variant: 'destructive',
+        title: 'OTP Failed',
+        description: err instanceof Error ? err.message : 'Could not send OTP',
+      });
+    } finally {
+      setSendingProfileOtp(false);
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!profileOtpSentTo) {
+      await handleRequestProfileOtp();
+      return;
+    }
+    if (passForm.newPassword && passForm.newPassword !== passForm.confirmPassword) {
+      toast({
+        variant: 'destructive',
+        title: 'New passwords do not match',
       });
       return;
     }
     setChangingPass(true);
     try {
-      const res = await fetch('/api/auth/change-password', {
+      const res = await fetch('/api/auth/update-credentials', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           currentPassword: passForm.currentPassword,
-          newPassword: passForm.newPassword,
+          newUsername: passForm.newUsername,
+          newEmail: passForm.newEmail,
+          newPassword: passForm.newPassword || undefined,
+          otp: passForm.otp,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to update password');
+        throw new Error(data.error || 'Failed to update account');
       }
-      toast({ title: 'Admin password updated in MySQL!' });
-      setPassForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      toast({ title: 'Admin profile & credentials updated in MySQL!' });
+      setPassForm((prev) => ({
+        ...prev,
+        newUsername: data.username || prev.newUsername,
+        newEmail: data.email || prev.newEmail,
+        currentPassword: '',
+        newPassword: '',
+        confirmPassword: '',
+        otp: '',
+      }));
+      setProfileOtpSentTo('');
       setPasswordModalOpen(false);
     } catch (err) {
       toast({
         variant: 'destructive',
         title: 'Update Failed',
-        description: err instanceof Error ? err.message : 'Error updating password',
+        description: err instanceof Error ? err.message : 'Error updating account',
       });
     } finally {
       setChangingPass(false);
@@ -723,7 +792,7 @@ export default function AdminDashboardPage() {
             className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#475569] hover:bg-white transition-colors"
           >
             <KeyRound className="size-4" />
-            Change Password
+            Account Settings
           </button>
           <button
             type="button"
@@ -769,14 +838,19 @@ export default function AdminDashboardPage() {
             >
               Visit Website <ExternalLink className="size-3.5" />
             </Link>
-            <div className="flex items-center gap-2 pl-2">
+            <button
+              type="button"
+              onClick={() => setPasswordModalOpen(true)}
+              className="flex items-center gap-2 pl-2 hover:opacity-80 transition-opacity"
+              title="Admin Profile & Settings"
+            >
               <div className="size-8 rounded-full bg-[#14213D] text-white flex items-center justify-center text-xs font-bold">
                 SR
               </div>
               <span className="hidden md:inline text-xs font-semibold text-[#0F172A]">
-                Sky Admin
+                {passForm.newUsername || 'Sky Admin'}
               </span>
-            </div>
+            </button>
           </div>
         </header>
 
@@ -2022,7 +2096,7 @@ export default function AdminDashboardPage() {
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-[#0F172A]">
-                Change Admin Password
+                Admin Account Settings
               </h3>
               <button
                 type="button"
@@ -2035,7 +2109,35 @@ export default function AdminDashboardPage() {
             <form onSubmit={handleChangePassword} className="space-y-3">
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-[#334155]">
-                  Current Password
+                  Username *
+                </label>
+                <Input
+                  required
+                  minLength={3}
+                  placeholder=""
+                  value={passForm.newUsername}
+                  onChange={(e) =>
+                    setPassForm({ ...passForm, newUsername: e.target.value })
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#334155]">
+                  Recovery Email (for OTP &amp; Reset) *
+                </label>
+                <Input
+                  required
+                  type="email"
+                  placeholder=""
+                  value={passForm.newEmail}
+                  onChange={(e) =>
+                    setPassForm({ ...passForm, newEmail: e.target.value })
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#334155]">
+                  Current Password *
                 </label>
                 <Input
                   required
@@ -2049,10 +2151,9 @@ export default function AdminDashboardPage() {
               </div>
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-[#334155]">
-                  New Password (min 8 chars)
+                  New Password (leave blank to keep current)
                 </label>
                 <Input
-                  required
                   type="password"
                   minLength={8}
                   placeholder=""
@@ -2062,28 +2163,79 @@ export default function AdminDashboardPage() {
                   }
                 />
               </div>
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#334155]">
-                  Confirm New Password
-                </label>
-                <Input
-                  required
-                  type="password"
-                  minLength={8}
-                  placeholder=""
-                  value={passForm.confirmPassword}
-                  onChange={(e) =>
-                    setPassForm({ ...passForm, confirmPassword: e.target.value })
-                  }
-                />
+              {passForm.newPassword && (
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#334155]">
+                    Confirm New Password
+                  </label>
+                  <Input
+                    required
+                    type="password"
+                    minLength={8}
+                    placeholder=""
+                    value={passForm.confirmPassword}
+                    onChange={(e) =>
+                      setPassForm({ ...passForm, confirmPassword: e.target.value })
+                    }
+                  />
+                </div>
+              )}
+              {profileOtpSentTo && (
+                <div className="space-y-2 pt-1">
+                  <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 font-medium">
+                    OTP sent to <strong>{profileOtpSentTo}</strong>
+                  </p>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#334155]">
+                      Enter 6-Digit OTP *
+                    </label>
+                    <Input
+                      required
+                      placeholder=""
+                      value={passForm.otp}
+                      onChange={(e) =>
+                        setPassForm({ ...passForm, otp: e.target.value })
+                      }
+                      className="tracking-widest font-bold text-center"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div className="flex gap-2 pt-1">
+                {!profileOtpSentTo ? (
+                  <Button
+                    type="submit"
+                    disabled={sendingProfileOtp}
+                    className="w-full bg-[#2563EB] text-white"
+                  >
+                    {sendingProfileOtp
+                      ? 'Sending OTP...'
+                      : 'Request OTP to Apply Changes'}
+                  </Button>
+                ) : (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={sendingProfileOtp}
+                      onClick={handleRequestProfileOtp}
+                      className="shrink-0"
+                    >
+                      Resend
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={changingPass}
+                      className="flex-1 bg-[#048037] hover:bg-[#03692d] text-white"
+                    >
+                      {changingPass
+                        ? 'Applying...'
+                        : 'Verify OTP & Save Changes'}
+                    </Button>
+                  </>
+                )}
               </div>
-              <Button
-                type="submit"
-                disabled={changingPass}
-                className="w-full bg-[#2563EB] text-white"
-              >
-                {changingPass ? 'Updating...' : 'Update Password'}
-              </Button>
             </form>
           </div>
         </div>
