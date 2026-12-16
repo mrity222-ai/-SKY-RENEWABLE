@@ -26,6 +26,7 @@ import { SubsidyShowcase } from "@/components/sections/SubsidyShowcase";
 import { PartnerLogos } from "@/components/sections/PartnerLogos";
 import { WorkingArea } from "@/components/sections/WorkingArea";
 import { InstallationMarquee } from "@/components/sections/InstallationMarquee";
+import { ClientsShowcase } from "@/components/sections/ClientsShowcase";
 import { 
   Carousel, 
   CarouselContent, 
@@ -267,6 +268,8 @@ export default function Home() {
       </section>
 
       <InstallationMarquee />
+
+      <ClientsShowcase />
 
       {/* TESTIMONIALS */}
       <section className="py-24 bg-[#F8FAFC] border-t border-border">

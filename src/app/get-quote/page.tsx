@@ -38,7 +38,17 @@ export default function GetQuotePage() {
     setLoading(true);
 
     try {
-      await fetch(
+      const apiRes = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+
+      if (!apiRes.ok) {
+        throw new Error('Failed to save inquiry');
+      }
+
+      fetch(
         "https://script.google.com/macros/s/AKfycbzW1dPqLs364oyqiNYQ6gG493wqj1es7VGZ1-R-EOmyVOC4JfqXwR6CMBVfH3nVsxlZ/exec",
         {
           method: "POST",
@@ -48,7 +58,7 @@ export default function GetQuotePage() {
           },
           body: JSON.stringify(formData),
         }
-      );
+      ).catch(() => {});
 
       toast({
         title: "Inquiry Sent Successfully!",
@@ -117,7 +127,7 @@ export default function GetQuotePage() {
                     <div className="grid sm:grid-cols-2 gap-4">
                       <Input 
                         name="firstName"
-                        placeholder="First Name" 
+                        placeholder="" 
                         value={formData.firstName}
                         onChange={handleChange}
                         className="h-14 rounded-2xl bg-white border-neutral-100 focus:ring-black" 
@@ -125,7 +135,7 @@ export default function GetQuotePage() {
                       />
                       <Input 
                         name="lastName"
-                        placeholder="Last Name" 
+                        placeholder="" 
                         value={formData.lastName}
                         onChange={handleChange}
                         className="h-14 rounded-2xl bg-white border-neutral-100 focus:ring-black" 
@@ -135,7 +145,7 @@ export default function GetQuotePage() {
                     <Input 
                       name="email"
                       type="email" 
-                      placeholder="Email Address" 
+                      placeholder="" 
                       value={formData.email}
                       onChange={handleChange}
                       className="h-14 rounded-2xl bg-white border-neutral-100 focus:ring-black" 
@@ -144,7 +154,7 @@ export default function GetQuotePage() {
                     <Input 
                       name="phone"
                       type="tel" 
-                      placeholder="Phone Number" 
+                      placeholder="" 
                       value={formData.phone}
                       onChange={handleChange}
                       className="h-14 rounded-2xl bg-white border-neutral-100 focus:ring-black" 
@@ -167,7 +177,7 @@ export default function GetQuotePage() {
                     </div>
                     <Textarea 
                       name="message"
-                      placeholder="Share details about your average monthly bill or roof area..." 
+                      placeholder="" 
                       value={formData.message}
                       onChange={handleChange}
                       className="min-h-[120px] rounded-2xl bg-white border-neutral-100 focus:ring-black" 

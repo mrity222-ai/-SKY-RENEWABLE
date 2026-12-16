@@ -23,6 +23,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { ScrollReveal } from "@/components/animations/ScrollReveal";
+import { BranchSelector } from "@/components/sections/BranchSelector";
 
 export default function ContactPage() {
   const { toast } = useToast();
@@ -48,7 +49,17 @@ export default function ContactPage() {
     setLoading(true);
 
     try {
-      await fetch(
+      const apiRes = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+
+      if (!apiRes.ok) {
+        throw new Error('Failed to save inquiry');
+      }
+
+      fetch(
         "https://script.google.com/macros/s/AKfycbzW1dPqLs364oyqiNYQ6gG493wqj1es7VGZ1-R-EOmyVOC4JfqXwR6CMBVfH3nVsxlZ/exec",
         {
           method: "POST",
@@ -58,7 +69,7 @@ export default function ContactPage() {
           },
           body: JSON.stringify(formData),
         }
-      );
+      ).catch(() => {});
 
       toast({
         title: "Inquiry Sent Successfully!",
@@ -133,7 +144,7 @@ export default function ContactPage() {
                     <div className="grid sm:grid-cols-2 gap-4">
                       <Input 
                         name="firstName"
-                        placeholder="First Name" 
+                        placeholder="" 
                         value={formData.firstName}
                         onChange={handleChange}
                         className="h-12 md:h-14 rounded-xl md:rounded-2xl bg-white border-neutral-100 focus:ring-black" 
@@ -141,7 +152,7 @@ export default function ContactPage() {
                       />
                       <Input 
                         name="lastName"
-                        placeholder="Last Name" 
+                        placeholder="" 
                         value={formData.lastName}
                         onChange={handleChange}
                         className="h-12 md:h-14 rounded-xl md:rounded-2xl bg-white border-neutral-100 focus:ring-black" 
@@ -151,7 +162,7 @@ export default function ContactPage() {
                     <Input 
                       name="email"
                       type="email" 
-                      placeholder="Email Address" 
+                      placeholder="" 
                       value={formData.email}
                       onChange={handleChange}
                       className="h-12 md:h-14 rounded-xl md:rounded-2xl bg-white border-neutral-100 focus:ring-black" 
@@ -160,7 +171,7 @@ export default function ContactPage() {
                     <Input 
                       name="phone"
                       type="tel" 
-                      placeholder="Phone Number" 
+                      placeholder="" 
                       value={formData.phone}
                       onChange={handleChange}
                       className="h-12 md:h-14 rounded-xl md:rounded-2xl bg-white border-neutral-100 focus:ring-black" 
@@ -179,7 +190,7 @@ export default function ContactPage() {
                     </select>
                     <Textarea 
                       name="message"
-                      placeholder="Tell us about your roof size or power needs..." 
+                      placeholder="" 
                       value={formData.message}
                       onChange={handleChange}
                       className="min-h-[100px] md:min-h-[120px] rounded-xl md:rounded-2xl bg-white border-neutral-100 focus:ring-black" 
@@ -218,30 +229,19 @@ export default function ContactPage() {
                 ></iframe>
               </div>
             </ScrollReveal>
-            <div className="space-y-8 md:space-y-10 lg:pl-12 text-center lg:text-left">
-              <ScrollReveal direction="up" className="space-y-4">
-                <h2 className="text-[28px] md:text-[40px] font-semibold text-[#1D2348] leading-tight">Visit Our Headquarters</h2>
-                <p className="text-[15px] text-[#475569] leading-[1.6]">Our engineers are available for in-person consultations at our main facility in Balod.</p>
+            <div className="space-y-6 md:space-y-8 lg:pl-8 text-left">
+              <ScrollReveal direction="up" className="space-y-3">
+                <span className="inline-block bg-[#EEF7FF] text-[#2563EB] px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider">
+                  Branches &amp; Warranty Centers
+                </span>
+                <h2 className="text-[28px] md:text-[38px] font-semibold text-[#1D2348] leading-tight">
+                  Visit Our Branches
+                </h2>
+                <p className="text-[15px] text-[#475569] leading-[1.6]">
+                  Select a branch below to view its full address, mobile number, and warranty support desk details.
+                </p>
               </ScrollReveal>
-              <div className="grid sm:grid-cols-2 gap-8 md:gap-12 text-left">
-                <div className="space-y-6">
-                  <div className="space-y-2">
-                    <h4 className="font-bold text-[#1D2348] text-[15px] md:text-[16px]">Head Office</h4>
-                    <p className="text-[#475569] text-[13px] leading-[1.6]">Bazar Chowk Complex , Kachandur, Gunderdehi, Balod, Chhattisgarh - 491223</p>
-                  </div>
-                  <div className="space-y-2">
-                    <h4 className="font-bold text-[#1D2348] text-[15px] md:text-[16px]">Working Hours</h4>
-                    <p className="text-[#475569] text-[13px]">Mon - Sat: 9:00 AM - 7:00 PM</p>
-                  </div>
-                </div>
-                <div className="flex justify-center lg:justify-start">
-                  <Button variant="outline" asChild className="rounded-full flex gap-2 transition-all h-12 px-8">
-                    <a href="https://wa.me/918871105807" target="_blank">
-                      <MessageSquare className="size-4" /> Chat on WhatsApp
-                    </a>
-                  </Button>
-                </div>
-              </div>
+              <BranchSelector />
             </div>
           </div>
         </div>

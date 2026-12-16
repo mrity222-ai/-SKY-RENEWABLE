@@ -1,0 +1,192 @@
+{
+  "contactQueries": [],
+  "subsidyApplications": [
+    {
+      "id": "sub-1797155064046",
+      "refId": "SKY-2026-0101",
+      "fullName": "sdfghj",
+      "phone": "1234567890",
+      "email": "avedatechnologies2004@outlook.com",
+      "address": "Red Building ,3rd floor, Ajay Nagar Kamata",
+      "monthlyBill": "3500",
+      "aadhaarDocUrl": "/uploads/subsidy/1797155063963-c4rn2p-Raghav-Rasoi-Table-1-QR.png",
+      "panDocUrl": "/uploads/subsidy/1797155063975-szvi0y-Confident_Renewable_Energy_Professional.png",
+      "billDocUrl": "/uploads/subsidy/1797155063991-nchrf6-Sky_Renewable_Solar_Savings_Poster.png",
+      "bankDocUrl": "/uploads/subsidy/1797155064012-w3cd3v-SKY_Renewable_Solar_Business_Solutions.png",
+      "photoUrl": "/uploads/subsidy/1797155064032-wdq1we-Confident_Renewable_Energy_Professional.png",
+      "emailSent": false,
+      "status": "Verified",
+      "createdAt": "2026-12-13T09:44:24.046Z"
+    }
+  ],
+  "installations": [
+    {
+      "id": "inst-1",
+      "title": "5 kW Residential Rooftop Solar",
+      "location": "Balod, Chhattisgarh",
+      "capacityKw": "5 kW",
+      "imageUrl": "/ins/WhatsApp Image 2026-11-23 at 11.26.58 AM.jpeg",
+      "createdAt": "2026-11-23T11:26:58.000Z"
+    },
+    {
+      "id": "inst-2",
+      "title": "10 kW Commercial Rooftop System",
+      "location": "Durg, Chhattisgarh",
+      "capacityKw": "10 kW",
+      "imageUrl": "/ins/WhatsApp Image 2026-11-23 at 11.26.58 AM (1).jpeg",
+      "createdAt": "2026-11-23T11:26:58.000Z"
+    },
+    {
+      "id": "inst-3",
+      "title": "3 kW PM Surya Ghar Home Solar",
+      "location": "Raipur, Chhattisgarh",
+      "capacityKw": "3 kW",
+      "imageUrl": "/ins/WhatsApp Image 2026-11-23 at 11.26.58 AM (2).jpeg",
+      "createdAt": "2026-11-23T11:26:58.000Z"
+    },
+    {
+      "id": "inst-4",
+      "title": "8 kW Villa Solar Installation",
+      "location": "Rajnandgaon, Chhattisgarh",
+      "capacityKw": "8 kW",
+      "imageUrl": "/ins/WhatsApp Image 2026-11-23 at 11.26.59 AM.jpeg",
+      "createdAt": "2026-11-23T11:26:59.000Z"
+    },
+    {
+      "id": "inst-5",
+      "title": "6 kW Hybrid Solar Setup",
+      "location": "Dhamtari, Chhattisgarh",
+      "capacityKw": "6 kW",
+      "imageUrl": "/ins/WhatsApp Image 2026-11-23 at 11.26.59 AM (1).jpeg",
+      "createdAt": "2026-11-23T11:26:59.000Z"
+    },
+    {
+      "id": "inst-6",
+      "title": "15 kW Institutional Solar Array",
+      "location": "Bhilai, Chhattisgarh",
+      "capacityKw": "15 kW",
+      "imageUrl": "/ins/WhatsApp Image 2026-11-23 at 11.26.59 AM (2).jpeg",
+      "createdAt": "2026-11-23T11:26:59.000Z"
+    }
+  ],
+  "clients": [
+    {
+      "id": "cli-1",
+      "name": "Amit Verma",
+      "location": "Balod, C.G.",
+      "systemSize": "5 kW Residential",
+      "imageUrl": "/ab/1.jpg",
+      "review": "Professional installation and excellent support. Our electricity bill has reduced significantly after installing rooftop solar.",
+      "createdAt": "2026-11-01T10:00:00.000Z"
+    },
+    {
+      "id": "cli-2",
+      "name": "Prakash Sahu",
+      "location": "Durg, C.G.",
+      "systemSize": "10 kW Commercial",
+      "imageUrl": "/ab/2.jpg",
+      "review": "SKY RENEWABLE handled everything from design to subsidy assistance. Highly recommended.",
+      "createdAt": "2026-11-05T10:00:00.000Z"
+    },
+    {
+      "id": "cli-3",
+      "name": "Sunita Sharma",
+      "location": "Raipur, C.G.",
+      "systemSize": "3 kW PM Surya Ghar",
+      "imageUrl": "/ab/3.jpg",
+      "review": "Excellent solar EPC company in Chhattisgarh. Great quality panels and timely subsidy support.",
+      "createdAt": "2026-11-10T10:00:00.000Z"
+    }
+  ],
+  "blogs": [
+    {
+      "id": "blog-1",
+      "title": "PM Surya Ghar Yojana: Complete Solar Subsidy Guide 2026",
+      "slug": "pm-surya-ghar-yojana-complete-subsidy-guide",
+      "excerpt": "Everything you need to know about the latest rooftop solar subsidy scheme, eligibility, and direct bank transfer benefits in India.",
+      "content": "PM Surya Ghar Muft Bijli Yojana empowers Indian households to install rooftop solar systems with substantial central financial assistance (up to ₹78,000 for 3 kW and above).\n\nStep 1: Check your monthly electricity consumption and roof space.\nStep 2: Apply with Aadhaar, latest electricity bill, and bank passbook details.\nStep 3: SKY RENEWABLE handles CSPDCL net-metering, Tier-1 module installation, and subsidy portal documentation.\n\nOnce commissioned and inspected, the subsidy amount is credited directly to your bank account within 30 days.",
+      "coverImage": "/ab/1.jpg",
+      "author": "Sky Renewable Editorial",
+      "category": "Subsidy Guide",
+      "metaTitle": "PM Surya Ghar Solar Subsidy Guide 2026 | Sky Renewable",
+      "metaDescription": "Get up to ₹78,000 government subsidy on rooftop solar in Chhattisgarh with Sky Renewable. Complete eligibility, documents, and apply guide.",
+      "published": true,
+      "date": "Nov 20, 2026",
+      "createdAt": "2026-11-20T09:00:00.000Z"
+    },
+    {
+      "id": "blog-2",
+      "title": "Mono-PERC vs TOPCon Solar Panels: Which is Best for Chhattisgarh?",
+      "slug": "mono-perc-vs-topcon-solar-panels-chhattisgarh",
+      "excerpt": "A technical comparison of panel technologies and which one delivers higher generation during peak Indian summers.",
+      "content": "Choosing the right solar module directly impacts your 25-year energy yield. In high-temperature regions like Balod, Raipur, and Durg, temperature coefficient matters.\n\nTOPCon (Tunnel Oxide Passivated Contact) N-type panels offer higher efficiency (22%+), lower degradation, and better performance in high heat compared to traditional Mono-PERC modules.\n\nAt Sky Renewable, we design every system using Tier-1 ALMM-approved modules backed by a 25-year performance warranty.",
+      "coverImage": "/ab/2.jpg",
+      "author": "Engr. Rajesh K.",
+      "category": "Technology",
+      "metaTitle": "Mono-PERC vs TOPCon Solar Panels | Sky Renewable",
+      "metaDescription": "Compare Mono-PERC and TOPCon N-type solar panels for Indian summers and maximize your rooftop solar ROI.",
+      "published": true,
+      "date": "Nov 12, 2026",
+      "createdAt": "2026-11-12T09:00:00.000Z"
+    },
+    {
+      "id": "blog-3",
+      "title": "How to Maintain Your Solar Panels for Maximum Output",
+      "slug": "how-to-maintain-solar-panels-maximum-output",
+      "excerpt": "Simple cleaning schedules and inverter health checks to keep your solar generation at peak efficiency year-round.",
+      "content": "Dust, bird droppings, and seasonal grime can reduce solar generation by 10% to 20% if left uncleaned.\n\n1. Clean panels early morning or evening using soft water and a microfiber wiper.\n2. Avoid harsh chemicals or abrasive brushes.\n3. Monitor inverter alerts monthly and schedule an annual AMC inspection.\n\nSky Renewable provides dedicated maintenance and warranty support across all our branches in Chhattisgarh.",
+      "coverImage": "/ab/3.jpg",
+      "author": "Sky Maintenance Team",
+      "category": "Maintenance",
+      "metaTitle": "Solar Panel Maintenance Tips | Sky Renewable",
+      "metaDescription": "Learn how to clean and maintain rooftop solar panels to keep generation high and protect your 25-year warranty.",
+      "published": true,
+      "date": "Nov 05, 2026",
+      "createdAt": "2026-11-05T09:00:00.000Z"
+    }
+  ],
+  "branches": [
+    {
+      "id": "br-1",
+      "name": "Branch 1 — Head Office (Balod)",
+      "label": "Branch 1 (Balod HQ)",
+      "address": "Bazar Chowk Complex, Kachandur, Gunderdehi, Balod, Chhattisgarh 491223",
+      "phone": "+91 88711 05807",
+      "whatsapp": "918871105807",
+      "email": "skyrenewable06@gmail.com",
+      "timings": "Mon - Sat: 9:00 AM - 7:00 PM",
+      "warrantyInfo": "Main EPC Hub & 25-Year Warranty Claims Desk",
+      "mapUrl": "https://maps.google.com/?q=SKY+RENEWABLE+Gunderdehi+Balod",
+      "isHeadOffice": true,
+      "createdAt": "2026-11-01T00:00:00.000Z"
+    },
+    {
+      "id": "br-2",
+      "name": "Branch 2 — Raipur Regional & Warranty Center",
+      "label": "Branch 2 (Raipur)",
+      "address": "Ring Road No. 1, Telibandha, Raipur, Chhattisgarh 492001",
+      "phone": "+91 70002 09519",
+      "whatsapp": "917000209519",
+      "email": "skyrenewable06@gmail.com",
+      "timings": "Mon - Sat: 9:30 AM - 6:30 PM",
+      "warrantyInfo": "Inverter Service, AMC & Warranty Support Center",
+      "mapUrl": "https://maps.google.com/?q=Raipur+Chhattisgarh",
+      "isHeadOffice": false,
+      "createdAt": "2026-11-01T00:00:00.000Z"
+    },
+    {
+      "id": "br-3",
+      "name": "Branch 3 — Durg & Bhilai Service Desk",
+      "label": "Branch 3 (Durg - Bhilai)",
+      "address": "Station Road, Civic Centre Area, Durg, Chhattisgarh 491001",
+      "phone": "+91 88711 05807",
+      "whatsapp": "918871105807",
+      "email": "skyrenewable06@gmail.com",
+      "timings": "Mon - Sat: 10:00 AM - 6:30 PM",
+      "warrantyInfo": "Rapid Warranty Inspection & Net-Metering Desk",
+      "mapUrl": "https://maps.google.com/?q=Durg+Chhattisgarh",
+      "isHeadOffice": false,
+      "createdAt": "2026-11-01T00:00:00.000Z"
+    }
+  ]
+}

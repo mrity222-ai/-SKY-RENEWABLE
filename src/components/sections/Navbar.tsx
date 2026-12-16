@@ -64,8 +64,10 @@ export function Navbar() {
       name: "Resources", 
       href: "#",
       submenu: [
+        { name: "Apply Now (Subsidy)", href: "/apply-now" },
         { name: "Subsidy Guide", href: "/government-solar-subsidy" },
         { name: "Solar Calculator", href: "/solar-calculator" },
+        { name: "Solar Blog", href: "/blog" },
         { name: "Contact Us", href: "/contact-us" },
       ]
     },
@@ -181,18 +183,29 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="flex items-center gap-4">
-            <Link 
-              href="tel:8871105807" 
-              className="hidden md:flex items-center gap-3 bg-[#2563EB] text-white px-5 py-3 rounded-none hover:bg-[#1d4ed8] transition-all duration-300 group shadow-sm"
+          <div className="flex items-center gap-2.5 md:gap-3">
+            <Link
+              href="/contact-us"
+              className={cn(
+                "hidden sm:inline-flex items-center justify-center px-4 py-2.5 text-[13px] font-bold border transition-all duration-300",
+                pathname === "/contact-us"
+                  ? "border-[#2563EB] bg-[#EEF7FF] text-[#2563EB]"
+                  : "border-[#DCE7F5] bg-white text-[#14213D] hover:border-[#2563EB] hover:text-[#2563EB]"
+              )}
             >
-              <div className="bg-white/10 p-1.5 group-hover:scale-110 transition-transform">
-                <Phone className="size-4" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[9px] uppercase font-bold tracking-widest opacity-80">Need Help?</span>
-                <span className="text-[13px] font-bold">8871105807</span>
-              </div>
+              Contact Us
+            </Link>
+
+            <Link
+              href="/apply-now"
+              className={cn(
+                "hidden sm:inline-flex items-center justify-center px-4 py-2.5 text-[13px] font-bold text-white transition-all duration-300 shadow-sm",
+                pathname === "/apply-now"
+                  ? "bg-[#03692d]"
+                  : "bg-[#048037] hover:bg-[#03692d]"
+              )}
+            >
+              Apply Now
             </Link>
 
             <div className="lg:hidden">
@@ -252,7 +265,23 @@ export function Navbar() {
                       ))}
                     </nav>
                     
-                    <div className="pt-6 border-t border-blue-50 mt-auto">
+                    <div className="pt-6 border-t border-blue-50 mt-auto space-y-3">
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <Link
+                          href="/contact-us"
+                          onClick={() => setIsOpen(false)}
+                          className="flex items-center justify-center border border-[#DCE7F5] text-[#14213D] hover:border-[#2563EB] hover:text-[#2563EB] py-3 text-[13px] font-bold transition-colors"
+                        >
+                          Contact Us
+                        </Link>
+                        <Link
+                          href="/apply-now"
+                          onClick={() => setIsOpen(false)}
+                          className="flex items-center justify-center bg-[#048037] hover:bg-[#03692d] text-white py-3 text-[13px] font-bold transition-colors"
+                        >
+                          Apply Now
+                        </Link>
+                      </div>
                       <Link 
                         href="tel:8871105807" 
                         onClick={() => setIsOpen(false)}

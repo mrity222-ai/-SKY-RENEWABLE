@@ -54,7 +54,7 @@ export function AIAdvisor() {
                     <div className="space-y-2">
                       <label className="text-sm font-semibold text-[#1D2348]">Monthly Consumption (kWh/Units)</label>
                       <Input 
-                        placeholder="e.g. 450" 
+                        placeholder="" 
                         type="number" 
                         value={consumption}
                         onChange={(e) => setConsumption(e.target.value)}
@@ -64,7 +64,7 @@ export function AIAdvisor() {
                     <div className="space-y-2">
                       <label className="text-sm font-semibold text-[#1D2348]">Available Roof Area (sq. meters)</label>
                       <Input 
-                        placeholder="e.g. 50" 
+                        placeholder="" 
                         type="number" 
                         value={roofArea}
                         onChange={(e) => setRoofArea(e.target.value)}

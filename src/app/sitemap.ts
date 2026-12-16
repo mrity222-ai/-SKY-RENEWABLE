@@ -1,9 +1,11 @@
-
 import { MetadataRoute } from 'next';
+import { getBlogs } from '@/lib/store';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://skyrenewable.in';
-  
+
   const pages = [
     '',
     '/about-us',
@@ -19,8 +21,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/solar-panel-cleaning-solutions',
     '/projects',
     '/government-solar-subsidy',
+    '/apply-now',
     '/solar-calculator',
+    '/blog',
     '/contact-us',
+    '/connect',
+    '/qr',
     '/privacy-policy',
     '/terms-and-conditions',
     '/solar-company-in-balod',
@@ -33,10 +39,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/solar-company-in-korba',
   ];
 
-  return pages.map((page) => ({
+  const staticEntries: MetadataRoute.Sitemap = pages.map((page) => ({
     url: `${baseUrl}${page}`,
     lastModified: new Date(),
     changeFrequency: 'weekly',
     priority: page === '' ? 1 : 0.8,
   }));
+
+  try {
+    const publishedBlogs = await getBlogs(true);
+    const blogEntries: MetadataRoute.Sitemap = publishedBlogs.map((blog) => ({
+      url: `${baseUrl}/blog/${blog.slug}`,
+      lastModified: new Date(blog.createdAt),
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    }));
+    return [...staticEntries, ...blogEntries];
+  } catch {
+    return staticEntries;
+  }
 }

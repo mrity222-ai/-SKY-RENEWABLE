@@ -9,6 +9,8 @@ export function CustomCursor() {
   const [isClicking, setIsClicking] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [hoverType, setHoverType] = useState<'default' | 'link' | 'text' | 'button'>('default');
+  const [mounted, setMounted] = useState(false);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
 
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
@@ -18,6 +20,12 @@ export function CustomCursor() {
   const springY = useSpring(cursorY, springConfig);
 
   useEffect(() => {
+    setMounted(true);
+    setIsTouchDevice('ontouchstart' in window || navigator.maxTouchPoints > 0);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted || isTouchDevice) return;
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
@@ -72,10 +80,10 @@ export function CustomCursor() {
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
     };
-  }, [cursorX, cursorY, isVisible]);
+  }, [cursorX, cursorY, isVisible, mounted, isTouchDevice]);
 
-  // Disable on mobile/touch devices
-  if (typeof window !== 'undefined' && 'ontouchstart' in window) return null;
+  // Render nothing on SSR and touch devices to avoid hydration mismatch
+  if (!mounted || isTouchDevice) return null;
 
   return (
     <div className="fixed inset-0 pointer-events-none z-[9999]">
