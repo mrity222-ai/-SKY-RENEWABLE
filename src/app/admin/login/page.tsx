@@ -11,6 +11,8 @@ import {
   Mail,
   KeyRound,
   ArrowLeft,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +37,7 @@ export default function AdminLoginPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const [loading, setLoading] = useState(false);
+  const [showPass, setShowPass] = useState(false);
   const [lockSeconds, setLockSeconds] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -283,15 +286,25 @@ export default function AdminLoginPage() {
                     Forgot Password?
                   </button>
                 </div>
-                <Input
-                  required
-                  disabled={lockSeconds > 0}
-                  type="password"
-                  placeholder=""
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="h-12 rounded-xl border-[#DCE7F5]"
-                />
+                <div className="relative">
+                  <Input
+                    required
+                    disabled={lockSeconds > 0}
+                    type={showPass ? 'text' : 'password'}
+                    placeholder=""
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="h-12 rounded-xl border-[#DCE7F5] pr-11"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPass((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                    aria-label="Toggle password visibility"
+                  >
+                    {showPass ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
+                </div>
               </div>
 
               <Button
@@ -418,15 +431,25 @@ export default function AdminLoginPage() {
                     <label className="text-xs font-bold text-[#14213D]">
                       New Password (min 8 chars)
                     </label>
-                    <Input
-                      required
-                      type="password"
-                      minLength={8}
-                      placeholder=""
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      className="h-12 rounded-xl border-[#DCE7F5]"
-                    />
+                    <div className="relative">
+                      <Input
+                        required
+                        type={showPass ? 'text' : 'password'}
+                        minLength={8}
+                        placeholder=""
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="h-12 rounded-xl border-[#DCE7F5] pr-11"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPass((v) => !v)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                        aria-label="Toggle password visibility"
+                      >
+                        {showPass ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                      </button>
+                    </div>
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-[#14213D]">
@@ -434,7 +457,7 @@ export default function AdminLoginPage() {
                     </label>
                     <Input
                       required
-                      type="password"
+                      type={showPass ? 'text' : 'password'}
                       minLength={8}
                       placeholder=""
                       value={confirmPassword}

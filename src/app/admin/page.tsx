@@ -29,6 +29,7 @@ import {
   QrCode,
   FileText,
   Eye,
+  EyeOff,
   Download,
   AlertTriangle,
   KeyRound,
@@ -119,6 +120,8 @@ export default function AdminDashboardPage() {
     otp: '',
   });
   const [profileOtpSentTo, setProfileOtpSentTo] = useState('');
+  const [profileStep, setProfileStep] = useState<'edit' | 'confirm' | 'otp'>('edit');
+  const [showProfilePass, setShowProfilePass] = useState(false);
   const [sendingProfileOtp, setSendingProfileOtp] = useState(false);
   const [changingPass, setChangingPass] = useState(false);
 
@@ -212,6 +215,32 @@ export default function AdminDashboardPage() {
   }, [router, toast]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const urlTab = params.get('tab') as TabKey | null;
+      const savedTab = sessionStorage.getItem('sky_admin_tab') as TabKey | null;
+      const validTabs: TabKey[] = [
+        'overview',
+        'subsidy',
+        'contact',
+        'installations',
+        'clients',
+        'blogs',
+        'branches',
+      ];
+      const targetTab =
+        urlTab && validTabs.includes(urlTab)
+          ? urlTab
+          : savedTab && validTabs.includes(savedTab)
+            ? savedTab
+            : null;
+      if (targetTab) {
+        setActiveTab(targetTab);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
     fetch('/api/auth/me')
       .then((r) => r.json())
       .then((d) => {
@@ -230,9 +259,13 @@ export default function AdminDashboardPage() {
       .catch(() => router.replace('/admin/login'));
   }, [router, loadAllData]);
 
-  // Reset sub-filters when switching main tab
+  // Reset sub-filters when switching main tab and persist tab across refresh
   const switchTab = (tab: TabKey) => {
     setActiveTab(tab);
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('sky_admin_tab', tab);
+      window.history.replaceState(null, '', `/admin?tab=${tab}`);
+    }
     setStatusTab('All');
     setAppliedStatuses([]);
     setDraftStatuses([]);
@@ -324,6 +357,7 @@ export default function AdminDashboardPage() {
         throw new Error(data.error || 'Failed to send OTP');
       }
       setProfileOtpSentTo(data.maskedEmail || 'your email');
+      setProfileStep('otp');
       toast({
         title: 'OTP Sent!',
         description: `Enter the 6-digit OTP sent to ${data.maskedEmail} to apply changes.`,
@@ -341,7 +375,26 @@ export default function AdminDashboardPage() {
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!profileOtpSentTo) {
+    if (profileStep === 'edit') {
+      if (!passForm.currentPassword) {
+        toast({
+          variant: 'destructive',
+          title: 'Current Password Required',
+          description: 'Please enter your current password first.',
+        });
+        return;
+      }
+      if (passForm.newPassword && passForm.newPassword !== passForm.confirmPassword) {
+        toast({
+          variant: 'destructive',
+          title: 'New passwords do not match',
+        });
+        return;
+      }
+      setProfileStep('confirm');
+      return;
+    }
+    if (profileStep === 'confirm') {
       await handleRequestProfileOtp();
       return;
     }
@@ -380,6 +433,7 @@ export default function AdminDashboardPage() {
         otp: '',
       }));
       setProfileOtpSentTo('');
+      setProfileStep('edit');
       setPasswordModalOpen(false);
     } catch (err) {
       toast({
@@ -2107,81 +2161,184 @@ export default function AdminDashboardPage() {
               </button>
             </div>
             <form onSubmit={handleChangePassword} className="space-y-3">
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#334155]">
-                  Username *
-                </label>
-                <Input
-                  required
-                  minLength={3}
-                  placeholder=""
-                  value={passForm.newUsername}
-                  onChange={(e) =>
-                    setPassForm({ ...passForm, newUsername: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#334155]">
-                  Recovery Email (for OTP &amp; Reset) *
-                </label>
-                <Input
-                  required
-                  type="email"
-                  placeholder=""
-                  value={passForm.newEmail}
-                  onChange={(e) =>
-                    setPassForm({ ...passForm, newEmail: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#334155]">
-                  Current Password *
-                </label>
-                <Input
-                  required
-                  type="password"
-                  placeholder=""
-                  value={passForm.currentPassword}
-                  onChange={(e) =>
-                    setPassForm({ ...passForm, currentPassword: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#334155]">
-                  New Password (leave blank to keep current)
-                </label>
-                <Input
-                  type="password"
-                  minLength={8}
-                  placeholder=""
-                  value={passForm.newPassword}
-                  onChange={(e) =>
-                    setPassForm({ ...passForm, newPassword: e.target.value })
-                  }
-                />
-              </div>
-              {passForm.newPassword && (
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-[#334155]">
-                    Confirm New Password
-                  </label>
-                  <Input
-                    required
-                    type="password"
-                    minLength={8}
-                    placeholder=""
-                    value={passForm.confirmPassword}
-                    onChange={(e) =>
-                      setPassForm({ ...passForm, confirmPassword: e.target.value })
-                    }
-                  />
+              {profileStep === 'edit' && (
+                <>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#334155]">
+                      Username *
+                    </label>
+                    <Input
+                      required
+                      minLength={3}
+                      placeholder=""
+                      value={passForm.newUsername}
+                      onChange={(e) =>
+                        setPassForm({ ...passForm, newUsername: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#334155]">
+                      Recovery Email (for OTP &amp; Reset) *
+                    </label>
+                    <Input
+                      required
+                      type="email"
+                      placeholder=""
+                      value={passForm.newEmail}
+                      onChange={(e) =>
+                        setPassForm({ ...passForm, newEmail: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-semibold text-[#334155]">
+                        Current Password *
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setShowProfilePass((v) => !v)}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] hover:underline"
+                      >
+                        {showProfilePass ? (
+                          <>
+                            <EyeOff className="size-3" /> Hide Passwords
+                          </>
+                        ) : (
+                          <>
+                            <Eye className="size-3" /> Show Passwords
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <div className="relative">
+                      <Input
+                        required
+                        type={showProfilePass ? 'text' : 'password'}
+                        placeholder=""
+                        value={passForm.currentPassword}
+                        onChange={(e) =>
+                          setPassForm({
+                            ...passForm,
+                            currentPassword: e.target.value,
+                          })
+                        }
+                        className="pr-10"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowProfilePass((v) => !v)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                        aria-label="Toggle password visibility"
+                      >
+                        {showProfilePass ? (
+                          <EyeOff className="size-4" />
+                        ) : (
+                          <Eye className="size-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#334155]">
+                      New Password (leave blank to keep current)
+                    </label>
+                    <div className="relative">
+                      <Input
+                        type={showProfilePass ? 'text' : 'password'}
+                        minLength={8}
+                        placeholder=""
+                        value={passForm.newPassword}
+                        onChange={(e) =>
+                          setPassForm({ ...passForm, newPassword: e.target.value })
+                        }
+                        className="pr-10"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowProfilePass((v) => !v)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                        aria-label="Toggle password visibility"
+                      >
+                        {showProfilePass ? (
+                          <EyeOff className="size-4" />
+                        ) : (
+                          <Eye className="size-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  {passForm.newPassword && (
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-[#334155]">
+                        Confirm New Password
+                      </label>
+                      <Input
+                        required
+                        type={showProfilePass ? 'text' : 'password'}
+                        minLength={8}
+                        placeholder=""
+                        value={passForm.confirmPassword}
+                        onChange={(e) =>
+                          setPassForm({
+                            ...passForm,
+                            confirmPassword: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                  )}
+                  <Button type="submit" className="w-full bg-[#2563EB] text-white">
+                    Save Changes
+                  </Button>
+                </>
+              )}
+
+              {profileStep === 'confirm' && (
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-2 text-xs text-amber-900">
+                    <p className="font-bold text-sm">Confirm Profile Update</p>
+                    <p>
+                      Are you sure you want to update your Admin account? An OTP will
+                      be sent to your current registered email for verification.
+                    </p>
+                    <div className="bg-white/80 rounded-lg p-2.5 space-y-1 text-[#0F172A]">
+                      <p>
+                        <strong>Username:</strong> {passForm.newUsername}
+                      </p>
+                      <p>
+                        <strong>Email:</strong> {passForm.newEmail}
+                      </p>
+                      {passForm.newPassword && (
+                        <p>
+                          <strong>Password:</strong> Will be updated
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setProfileStep('edit')}
+                      className="flex-1"
+                    >
+                      Back
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={sendingProfileOtp}
+                      className="flex-1 bg-[#2563EB] text-white"
+                    >
+                      {sendingProfileOtp ? 'Sending OTP...' : 'Confirm & Send OTP'}
+                    </Button>
+                  </div>
                 </div>
               )}
-              {profileOtpSentTo && (
-                <div className="space-y-2 pt-1">
+
+              {profileStep === 'otp' && (
+                <div className="space-y-3">
                   <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 font-medium">
                     OTP sent to <strong>{profileOtpSentTo}</strong>
                   </p>
@@ -2199,22 +2356,15 @@ export default function AdminDashboardPage() {
                       className="tracking-widest font-bold text-center"
                     />
                   </div>
-                </div>
-              )}
-
-              <div className="flex gap-2 pt-1">
-                {!profileOtpSentTo ? (
-                  <Button
-                    type="submit"
-                    disabled={sendingProfileOtp}
-                    className="w-full bg-[#2563EB] text-white"
-                  >
-                    {sendingProfileOtp
-                      ? 'Sending OTP...'
-                      : 'Request OTP to Apply Changes'}
-                  </Button>
-                ) : (
-                  <>
+                  <div className="flex gap-2 pt-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setProfileStep('edit')}
+                      className="shrink-0"
+                    >
+                      Back
+                    </Button>
                     <Button
                       type="button"
                       variant="outline"
@@ -2229,13 +2379,11 @@ export default function AdminDashboardPage() {
                       disabled={changingPass}
                       className="flex-1 bg-[#048037] hover:bg-[#03692d] text-white"
                     >
-                      {changingPass
-                        ? 'Applying...'
-                        : 'Verify OTP & Save Changes'}
+                      {changingPass ? 'Verifying...' : 'Verify OTP & Save'}
                     </Button>
-                  </>
-                )}
-              </div>
+                  </div>
+                </div>
+              )}
             </form>
           </div>
         </div>

@@ -345,9 +345,9 @@ async function initSchemaAndSeed(): Promise<void> {
     'SELECT COUNT(*) AS cnt FROM admin_users'
   );
   if (Number(adminCount.cnt) === 0) {
-    const initialUser = process.env.ADMIN_USERNAME || 'admin';
+    const initialUser = process.env.ADMIN_USERNAME || 'sky';
     const initialPass = process.env.ADMIN_PASSWORD || 'sky@2026';
-    const initialEmail = process.env.SMTP_USER || 'info@skyrenewable.in';
+    const initialEmail = process.env.ADMIN_EMAIL || 'skyrenewable06@gmail.com';
     const salt = crypto.randomBytes(16).toString('hex');
     const derived = crypto.scryptSync(initialPass, salt, 64).toString('hex');
     await pool.query(
@@ -355,8 +355,7 @@ async function initSchemaAndSeed(): Promise<void> {
       [`adm-${Date.now()}`, initialUser, initialEmail, `${salt}:${derived}`, 'admin', new Date().toISOString()]
     );
   } else {
-    // Backfill email on existing admin if empty
-    const defaultEmail = process.env.SMTP_USER || 'info@skyrenewable.in';
+    const defaultEmail = process.env.ADMIN_EMAIL || 'skyrenewable06@gmail.com';
     await pool.query(
       "UPDATE admin_users SET email = ? WHERE email = ''",
       [defaultEmail]
