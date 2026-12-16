@@ -30,6 +30,8 @@ import {
   FileText,
   Eye,
   Download,
+  AlertTriangle,
+  KeyRound,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -97,6 +99,23 @@ export default function AdminDashboardPage() {
     label: string;
     url: string;
   } | null>(null);
+
+  // Delete Confirmation Warning Dialog
+  const [pendingDelete, setPendingDelete] = useState<{
+    endpoint: string;
+    id: string;
+    label: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  // Change Password Modal
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [passForm, setPassForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
+  });
+  const [changingPass, setChangingPass] = useState(false);
 
   // Data
   const [contactQueries, setContactQueries] = useState<ContactQuery[]>([]);
@@ -240,12 +259,68 @@ export default function AdminDashboardPage() {
     loadAllData();
   };
 
-  const deleteItem = async (endpoint: string, id: string, label: string) => {
-    await fetch(`${endpoint}?id=${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    });
-    toast({ title: `${label} removed` });
-    loadAllData();
+  const deleteItem = (endpoint: string, id: string, label: string) => {
+    setPendingDelete({ endpoint, id, label });
+  };
+
+  const confirmDelete = async () => {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(
+        `${pendingDelete.endpoint}?id=${encodeURIComponent(pendingDelete.id)}`,
+        { method: 'DELETE' }
+      );
+      if (res.ok) {
+        if (selectedSubsidy?.id === pendingDelete.id) {
+          setSelectedSubsidy(null);
+        }
+        toast({ title: `${pendingDelete.label} deleted` });
+        setPendingDelete(null);
+        loadAllData();
+      } else {
+        toast({ variant: 'destructive', title: 'Delete failed' });
+      }
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (passForm.newPassword !== passForm.confirmPassword) {
+      toast({
+        variant: 'destructive',
+        title: 'Passwords do not match',
+      });
+      return;
+    }
+    setChangingPass(true);
+    try {
+      const res = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentPassword: passForm.currentPassword,
+          newPassword: passForm.newPassword,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to update password');
+      }
+      toast({ title: 'Admin password updated in MySQL!' });
+      setPassForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setPasswordModalOpen(false);
+    } catch (err) {
+      toast({
+        variant: 'destructive',
+        title: 'Update Failed',
+        description: err instanceof Error ? err.message : 'Error updating password',
+      });
+    } finally {
+      setChangingPass(false);
+    }
   };
 
   const handleAddInstallation = async (e: React.FormEvent) => {
@@ -641,6 +716,14 @@ export default function AdminDashboardPage() {
           >
             <RefreshCw className={`size-4 ${refreshing ? 'animate-spin' : ''}`} />
             Sync Data
+          </button>
+          <button
+            type="button"
+            onClick={() => setPasswordModalOpen(true)}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-[#475569] hover:bg-white transition-colors"
+          >
+            <KeyRound className="size-4" />
+            Change Password
           </button>
           <button
             type="button"
@@ -1799,7 +1882,11 @@ export default function AdminDashboardPage() {
                           <Eye className="size-3.5" /> View
                         </button>
                         <a
-                          href={doc.url}
+                          href={
+                            doc.url.includes('/api/files/')
+                              ? `${doc.url}?download=1`
+                              : doc.url
+                          }
                           download
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F172A] text-white font-semibold hover:bg-[#1E293B]"
                         >
@@ -1833,7 +1920,11 @@ export default function AdminDashboardPage() {
               </h3>
               <div className="flex items-center gap-2">
                 <a
-                  href={docPreview.url}
+                  href={
+                    docPreview.url.includes('/api/files/')
+                      ? `${docPreview.url}?download=1`
+                      : docPreview.url
+                  }
                   download
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold"
                 >
@@ -1865,6 +1956,135 @@ export default function AdminDashboardPage() {
                 />
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE CONFIRMATION WARNING DIALOG */}
+      {pendingDelete && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => !deleting && setPendingDelete(null)}
+        >
+          <div
+            className="bg-white border border-[#E2E8F0] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-3">
+              <div className="size-10 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                <AlertTriangle className="size-5" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base font-bold text-[#0F172A]">
+                  Delete {pendingDelete.label}?
+                </h3>
+                <p className="text-xs text-[#64748B] leading-relaxed">
+                  Are you sure you want to permanently remove this{' '}
+                  {pendingDelete.label.toLowerCase()}? This action cannot be undone.
+                </p>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={deleting}
+                onClick={() => setPendingDelete(null)}
+                className="rounded-lg"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                disabled={deleting}
+                onClick={confirmDelete}
+                className="rounded-lg"
+              >
+                {deleting ? 'Deleting...' : 'Yes, Delete'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CHANGE ADMIN PASSWORD MODAL */}
+      {passwordModalOpen && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/45 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setPasswordModalOpen(false)}
+        >
+          <div
+            className="bg-white border border-[#E2E8F0] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-[#0F172A]">
+                Change Admin Password
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPasswordModalOpen(false)}
+                className="text-slate-400 hover:text-slate-700"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+            <form onSubmit={handleChangePassword} className="space-y-3">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#334155]">
+                  Current Password
+                </label>
+                <Input
+                  required
+                  type="password"
+                  placeholder=""
+                  value={passForm.currentPassword}
+                  onChange={(e) =>
+                    setPassForm({ ...passForm, currentPassword: e.target.value })
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#334155]">
+                  New Password (min 8 chars)
+                </label>
+                <Input
+                  required
+                  type="password"
+                  minLength={8}
+                  placeholder=""
+                  value={passForm.newPassword}
+                  onChange={(e) =>
+                    setPassForm({ ...passForm, newPassword: e.target.value })
+                  }
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#334155]">
+                  Confirm New Password
+                </label>
+                <Input
+                  required
+                  type="password"
+                  minLength={8}
+                  placeholder=""
+                  value={passForm.confirmPassword}
+                  onChange={(e) =>
+                    setPassForm({ ...passForm, confirmPassword: e.target.value })
+                  }
+                />
+              </div>
+              <Button
+                type="submit"
+                disabled={changingPass}
+                className="w-full bg-[#2563EB] text-white"
+              >
+                {changingPass ? 'Updating...' : 'Update Password'}
+              </Button>
+            </form>
           </div>
         </div>
       )}

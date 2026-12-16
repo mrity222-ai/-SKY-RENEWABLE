@@ -1,4 +1,5 @@
 import mysql, { Pool, RowDataPacket } from 'mysql2/promise';
+import crypto from 'crypto';
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -304,6 +305,30 @@ async function initSchemaAndSeed(): Promise<void> {
       created_at VARCHAR(64) NOT NULL
     )
   `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS admin_users (
+      id VARCHAR(64) PRIMARY KEY,
+      username VARCHAR(120) NOT NULL UNIQUE,
+      password_hash VARCHAR(255) NOT NULL,
+      role VARCHAR(32) NOT NULL DEFAULT 'admin',
+      created_at VARCHAR(64) NOT NULL
+    )
+  `);
+
+  const [[adminCount]] = await pool.query<RowDataPacket[]>(
+    'SELECT COUNT(*) AS cnt FROM admin_users'
+  );
+  if (Number(adminCount.cnt) === 0) {
+    const initialUser = process.env.ADMIN_USERNAME || 'admin';
+    const initialPass = process.env.ADMIN_PASSWORD || 'sky@2026';
+    const salt = crypto.randomBytes(16).toString('hex');
+    const derived = crypto.scryptSync(initialPass, salt, 64).toString('hex');
+    await pool.query(
+      'INSERT IGNORE INTO admin_users (id, username, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)',
+      [`adm-${Date.now()}`, initialUser, `${salt}:${derived}`, 'admin', new Date().toISOString()]
+    );
+  }
 
   // Seed default records if tables are empty
   const [[instCount]] = await pool.query<RowDataPacket[]>(

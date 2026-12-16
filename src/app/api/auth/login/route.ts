@@ -5,7 +5,7 @@ import {
   getLockoutStatus,
   recordFailedLogin,
   SESSION_COOKIE_NAME,
-  verifyAdminCredentials,
+  verifyAdminFromDb,
 } from '@/lib/auth';
 
 export async function POST(req: Request) {
@@ -13,7 +13,8 @@ export async function POST(req: Request) {
     const forwarded = req.headers.get('x-forwarded-for');
     const clientIp = forwarded ? forwarded.split(',')[0].trim() : 'local';
     const { username, password } = await req.json();
-    const userKey = `${clientIp}:${String(username || '').trim().toLowerCase()}`;
+    const cleanUser = String(username || '').trim();
+    const userKey = `${clientIp}:${cleanUser.toLowerCase()}`;
 
     const lockStatus = getLockoutStatus(userKey);
     if (lockStatus.locked) {
@@ -28,7 +29,8 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!verifyAdminCredentials(String(username || ''), String(password || ''))) {
+    const isValid = await verifyAdminFromDb(cleanUser, String(password || ''));
+    if (!isValid) {
       const result = recordFailedLogin(userKey);
       if (result.locked) {
         return NextResponse.json(
@@ -51,7 +53,7 @@ export async function POST(req: Request) {
     }
 
     clearFailedLogins(userKey);
-    const token = createSessionToken(String(username));
+    const token = createSessionToken(cleanUser);
     const res = NextResponse.json({ ok: true });
     res.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
@@ -61,7 +63,8 @@ export async function POST(req: Request) {
       maxAge: 60 * 60 * 24 * 7,
     });
     return res;
-  } catch {
+  } catch (err) {
+    console.error('Login error:', err);
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
   }
 }
